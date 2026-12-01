@@ -6,6 +6,9 @@ on:
     paths-ignore: ['**.md', '.gitignore']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,14 +29,10 @@ jobs:
       - name: Build release APK & AAB
         run: gradle assembleRelease bundleRelease
 
-      - name: Upload release APK
-        uses: actions/upload-artifact@v4
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: ArkaelClipper-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
-
-      - name: Upload release AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: ArkaelClipper-release-aab
-          path: app/build/outputs/bundle/release/app-release.aab
+          tag_name: v1.0-${{ github.run_number }}
+          files: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
